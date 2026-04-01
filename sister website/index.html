@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday to the Best Sister!</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --text-color: #33334d;
+            --accent-color: #ff6b8b;
+            --accent-hover: #ff477e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* STYLING FOR THE MAIN TOP IMAGE */
+        .profile-image {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%; /* Makes it a perfect circle */
+            border: 4px solid white;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+            color: #6c5ce7;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 2rem;
+        }
+
+        .compliment-box {
+            min-height: 220px; /* Taller to fit dynamic images inside */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            gap: 15px;
+        }
+
+        /* STYLING FOR DYNAMIC IMAGES IN THE BOX */
+        .dynamic-img {
+            max-width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 12px; /* Smooth rounded corners */
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: none; /* Hidden by default, JS will show it */
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .compliment-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            line-height: 1.5;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        button {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 139, 0.4);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        button:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 139, 0.6);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <img src="sister-profile.jpg" alt="My wonderful sister" class="profile-image">
+        
+        <h1>Hey Sister!</h1>
+        <p class="subtitle">Click the button whenever you need a boost 💖</p>
+        
+        <div class="compliment-box">
+            <img id="dynamicImage" src="" alt="Memory" class="dynamic-img">
+            
+            <p class="compliment-text" id="complimentDisplay">Click the button to start!</p>
+        </div>
+
+        <button id="generateBtn">I need a boost ✨</button>
+    </div>
+
+    <script>
+        // ADD YOUR CUSTOM COMPLIMENTS AND IMAGE LINKS HERE!
+        // If an entry has an 'img', that image will show up!
+        const database = [
+            {
+                text: "You have the absolute best laugh in the entire family.",
+                img: "" /* No image for this one */
+            },
+            {
+                text: "Remember that time we went out and had a blast? Let's do that again soon.",
+                img: "fun-memory-1.jpg" /* Replace with your actual file name */
+            },
+            {
+                text: "You are smart, capable, and way more talented than you give yourself credit for.",
+                img: ""
+            },
+            {
+                text: "This photo always makes me smile. I'm so lucky to have you as my sister.",
+                img: "fun-memory-2.jpg" /* Replace with your actual file name */
+            },
+            {
+                text: "You are going to absolutely crush all your goals this year.",
+                img: ""
+            }
+        ];
+
+        const complimentDisplay = document.getElementById('complimentDisplay');
+        const dynamicImage = document.getElementById('dynamicImage');
+        const generateBtn = document.getElementById('generateBtn');
+
+        let lastIndex = -1;
+
+        function getNewCompliment() {
+            let newIndex;
+            
+            // Loop ensures a different index every time
+            do {
+                newIndex = Math.floor(Math.random() * database.length);
+            } while (newIndex === lastIndex && database.length > 1);
+            
+            lastIndex = newIndex;
+            
+            const currentItem = database[newIndex];
+            
+            // Reset animations
+            complimentDisplay.style.animation = 'none';
+            dynamicImage.style.animation = 'none';
+            complimentDisplay.offsetHeight; /* trigger reflow */
+            dynamicImage.offsetHeight; /* trigger reflow */
+            complimentDisplay.style.animation = null;
+            dynamicImage.style.animation = null;
+
+            // Update text
+            complimentDisplay.textContent = currentItem.text;
+
+            // Handle Dynamic Image visibility
+            if (currentItem.img !== "") {
+                dynamicImage.src = currentItem.img;
+                dynamicImage.style.display = "block";
+            } else {
+                dynamicImage.style.display = "none";
+                dynamicImage.src = "";
+            }
+
+            // Confetti burst!
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ff6b8b', '#a6c1ee', '#fbc2eb', '#ffffff']
+            });
+        }
+
+        // Event listener for the button click
+        generateBtn.addEventListener('click', getNewCompliment);
+    </script>
+</body>
+</html>
